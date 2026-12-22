@@ -76,7 +76,8 @@
   /* 展开区：链接条 + 备注 + 反馈 */
   .item .fold-body{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
   .item .fold-body[hidden]{display:none}
-  .item .site-link{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--accent);font-size:13px;word-break:break-all;line-height:1.5}
+  .item .site-link{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--accent);font-size:13px;word-break:break-all;line-height:1.5;text-decoration:none;margin-top:8px}
+  .item .site-link:first-child{margin-top:0}
   .item .note{color:var(--sub);font-size:13px;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .item .fold-foot{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px}
   .item .fb-mini{border:1px solid var(--line);background:var(--bg);border-radius:50%;width:24px;height:24px;color:var(--sub);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -208,7 +209,10 @@ const SITES = [
     url: "https://newapi.0z.hk/sign-up?aff=IlFp",
     note: "注册需进 Q 群；签到额度给得多（有点看运气），模型较多，绑定分组还会送试吃。",
     added: "2026-12-23",
-    tags: ["可签到", "有试吃"]
+    tags: ["可签到", "有试吃"],
+    links: [
+      { label: "签到", url: "https://bridge.0z.hk" }
+    ]
   }
 ];
 /* ============================================================
@@ -301,6 +305,9 @@ function renderGrid(){
 
     const isFav = favs.has(favKey(s));
     const hasNote = !!(s.note && s.note.trim());
+    const extraLinks = (s.links||[]).map(l =>
+      '<a class="site-link" href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+'：'+escapeHtml(l.url)+'</a>'
+    ).join("");
     wrap.innerHTML = "";
     a.innerHTML =
       '<div class="icon"><img src="'+ICON_IMG+'" alt="星标"></div>' +
@@ -314,9 +321,15 @@ function renderGrid(){
       '</div>' +
       '<div class="fold-body" hidden>' +
         '<div class="site-link">'+escapeHtml(s.url)+'</div>' +
+        extraLinks +
         (hasNote ? '<div class="note">'+escapeHtml(s.note)+'</div>' : '') +
       '</div>';
     wrap.appendChild(a);
+
+    /* 额外链接：阻止冒泡触发卡片主链接跳转 */
+    wrap.querySelectorAll("a.site-link").forEach(link => {
+      link.addEventListener("click", e => e.stopPropagation());
+    });
 
     /* 按钮：阻止触发卡片跳转 */
     wrap.querySelectorAll("button").forEach(btn => {
