@@ -48,12 +48,12 @@
     border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;
   }
   .chip.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
+  .top-feedback{margin-left:auto;align-self:center;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .top-feedback:hover{border-color:var(--accent)}
 
   /* 列表卡片（横条，紧凑，可左滑露出反馈） */
   .grid{display:flex;flex-direction:column;gap:12px;margin-top:8px}
   .swipe-wrap{position:relative;overflow:hidden;border-radius:var(--radius)}
-  .swipe-action{position:absolute;right:0;top:0;bottom:0;width:72px;display:flex;align-items:center;justify-content:center;z-index:0}
-  .act-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent);font-size:18px;cursor:pointer}
   .item{
     position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
     border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:var(--ink);
@@ -94,6 +94,20 @@
   }
   .foot{margin-top:36px;text-align:center;color:var(--sub);font-size:12px}
   .fine-print{margin-top:10px;text-align:center;color:var(--sub);font-size:11px;line-height:1.7;opacity:.85}
+  .modal-mask{position:fixed;inset:0;background:rgba(47,43,56,.4);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal-mask[hidden]{display:none}
+  .modal-card{background:var(--card);border-radius:18px;padding:24px 24px 20px;max-width:380px;width:100%;box-shadow:0 16px 40px rgba(60,40,80,.22)}
+  .modal-card h3{font-size:17px;font-weight:700;margin-bottom:16px;color:var(--ink)}
+  .fb-contact{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin-bottom:18px}
+  .fb-line{font-size:13px;color:var(--sub);line-height:1.9;display:flex;align-items:center;gap:6px}
+  .fb-line span{color:var(--accent);font-weight:600}
+  .fb-ic{font-size:14px}
+  .fb-form label{display:block;font-size:12px;color:var(--sub);margin:12px 0 6px}
+  .fb-form input,.fb-form textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;transition:border-color .15s}
+  .fb-form input:focus,.fb-form textarea:focus{outline:none;border-color:var(--accent)}
+  .fb-form textarea{resize:vertical;min-height:70px}
+  .modal-submit{margin-top:16px;width:100%;border:none;background:var(--accent);color:#fff;border-radius:12px;padding:11px 0;font-size:14px;font-weight:600;cursor:pointer}
+  .modal-close{margin-top:10px;width:100%;border:none;background:transparent;color:var(--sub);border-radius:12px;padding:9px 0;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -110,6 +124,7 @@
   <div class="stat-row">
     <div class="stat"><b id="count">0</b><span>收录站点</span></div>
     <div class="stat"><b id="date">—</b><span>最近更新</span></div>
+    <button id="feedbackBtn" class="top-feedback" type="button">？反馈站点状态</button>
   </div>
 </header>
 
@@ -132,6 +147,27 @@
 
 <div class="fine-print">部分站点可能带有 aff 链接或邀请码，绑定后有时会赠送少量使用名额；如果介意可停止使用。</div>
 
+<div id="fbModal" class="modal-mask" hidden>
+  <div class="modal-card">
+    <h3>反馈站点状态</h3>
+    <div class="fb-contact">
+      <div class="fb-line"><span class="fb-ic">📮</span>邮箱：<span id="fbEmail"></span></div>
+      <div class="fb-line"><span class="fb-ic">💬</span>QQ 群：<span id="fbQQ"></span></div>
+    </div>
+    <form id="fbForm" class="fb-form" action="https://submit-form.com/7T8j38egY" method="POST">
+      <label>反馈站点</label>
+      <input id="fbSite" name="site" list="fbSiteList" type="text" placeholder="选择或输入站点名称…">
+      <datalist id="fbSiteList"></datalist>
+      <label>你的联系方式（选填）</label>
+      <input id="fbContact" name="contact" type="text" placeholder="留邮箱或 QQ（可留空）">
+      <label>留言内容</label>
+      <textarea id="fbMsg" name="message" rows="3" placeholder="遇到站点失效、额度变动等，简单说一下即可…"></textarea>
+      <button id="fbSubmit" class="modal-submit" type="submit">提交反馈</button>
+      <button id="fbClose" class="modal-close" type="button">关闭</button>
+    </form>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    【你只需要改下面这一段】站点条目数据
@@ -147,18 +183,18 @@
    ============================================================ */
 const SITES = [
   {
-    name: "示例站点 A",
-    url: "https://example.com/a",
-    note: "这里写这个站点的简介说明。",
-    added: "2026-12-20",
+    name: "芙卡卡",
+    url: "https://api.fuka.win/sign-up?aff=vspm",
+    note: "注册送 150 试吃额度，模型有一额度一次的，可以吃 150 次，无签到。",
+    added: "2026-12-23",
     tags: ["有试吃"]
   },
   {
-    name: "示例站点 B",
-    url: "https://example.com/b",
-    note: "支持签到的接口站点。",
-    added: "2026-11-30",
-    tags: ["可签到", "有试吃"]
+    name: "芝士蛋挞",
+    url: "https://zsdt.0z.hk/sign-up?aff=XwBJ",
+    note: "0z新开的付费站，特价哈基米很便宜，无签到。",
+    added: "2026-12-23",
+    tags: ["有试吃"]
   },
   {
     name: "示例站点 C",
@@ -173,12 +209,10 @@ const SITES = [
    ============================================================ */
 
 /* ============================================================
-   【反馈渠道】把下面链接换成你自己的反馈入口（QQ群/在线表单/邮箱均可）
-   - 在线表单/问卷：填表单链接，如 https://你的表单链接
-   - 邮箱：填 mailto:你的邮箱，如 mailto:123456@qq.com
-   反馈按钮会自动把当前站点名带过去。
+   【反馈联系方式】点顶部「？反馈站点状态」后展示在这里
+   email : 你的联系邮箱；qq : QQ 群号（或加群链接）
    ============================================================ */
-const FEEDBACK_URL = "https://example.com/feedback";
+const CONTACT = { email: "3486667491@qq.com", qq: "618078183" };
 
 let activeTag = "全部";
 let keyword = "";
@@ -227,16 +261,6 @@ function renderFilters(){
   });
 }
 
-function buildFeedbackLink(site){
-  const name = encodeURIComponent(site.name);
-  if(FEEDBACK_URL.startsWith("mailto:")){
-    return FEEDBACK_URL + "?subject=" + encodeURIComponent("反馈：" + site.name) +
-      "&body=" + encodeURIComponent("站点：" + site.name + "\n链接：" + site.url + "\n问题：");
-  }
-  const sep = FEEDBACK_URL.includes("?") ? "&" : "?";
-  return FEEDBACK_URL + sep + "site=" + name + "&url=" + encodeURIComponent(site.url);
-}
-
 function renderGrid(){
   const kw = keyword.trim().toLowerCase();
   const rows = SITES.filter(s => {
@@ -270,8 +294,7 @@ function renderGrid(){
 
     const isFav = favs.has(favKey(s));
     const hasNote = !!(s.note && s.note.trim());
-    wrap.innerHTML =
-      '<div class="swipe-action"><button type="button" class="act-btn" data-act="fb" title="反馈">?</button></div>';
+    wrap.innerHTML = "";
     a.innerHTML =
       '<div class="icon"><img src="'+ICON_IMG+'" alt="星标"></div>' +
       '<div class="main">' +
@@ -279,7 +302,6 @@ function renderGrid(){
         '<div class="tags">'+tags+'</div>' +
       '</div>' +
       '<div class="actions">' +
-        '<button type="button" class="fb-mini" data-act="fb" title="反馈">?</button>' +
         '<button type="button" class="fav-star '+(isFav?"on":"")+'" data-act="fav" title="星标">'+(isFav?"★":"☆")+'</button>' +
         '<button type="button" class="fold-btn" data-act="fold">展开</button>' +
       '</div>' +
@@ -300,8 +322,6 @@ function renderGrid(){
           saveFavs();
           renderFilters();
           renderGrid();
-        }else if(btn.dataset.act === "fb"){
-          window.open(buildFeedbackLink(s), "_blank");
         }else if(btn.dataset.act === "fold"){
           const body = a.querySelector(".fold-body");
           const open = body.hasAttribute("hidden");
@@ -344,6 +364,40 @@ function escapeHtml(str){
 }
 
 searchEl.addEventListener("input", e => { keyword = e.target.value; renderGrid(); });
+
+const fbModal = document.getElementById("fbModal");
+const fbForm = document.getElementById("fbForm");
+document.getElementById("fbEmail").textContent = CONTACT.email;
+document.getElementById("fbQQ").textContent = CONTACT.qq;
+
+/* 站点候选：已收录站点，输入框可下拉选，也可手动输入 */
+document.getElementById("fbSiteList").innerHTML =
+  SITES.map(s => '<option value="'+escapeHtml(s.name)+'"></option>').join("");
+
+document.getElementById("feedbackBtn").addEventListener("click", () => {
+  fbModal.removeAttribute("hidden");
+});
+document.getElementById("fbClose").addEventListener("click", () => fbModal.setAttribute("hidden",""));
+fbModal.addEventListener("click", e => { if(e.target === fbModal) fbModal.setAttribute("hidden",""); });
+
+/* 提交到 Formspark 后台 */
+fbForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(fbForm));
+  const submitBtn = document.getElementById("fbSubmit");
+  submitBtn.disabled = true;
+  fetch(fbForm.action, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify(data)
+  }).then(() => {
+    fbForm.reset();
+    fbModal.setAttribute("hidden","");
+    alert("反馈已提交，感谢！");
+  }).catch(() => {
+    alert("提交失败，请稍后再试，或加上方 QQ 群联系。");
+  }).finally(() => { submitBtn.disabled = false; });
+});
 
 document.getElementById("count").textContent = SITES.length;
 document.getElementById("date").textContent = new Date().toISOString().slice(0,10);
