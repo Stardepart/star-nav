@@ -207,7 +207,7 @@ const SITES = [
   {
     name: "oz",
     url: "https://newapi.0z.hk/sign-up?aff=IlFp",
-    note: "注册需进 Q 群；签到额度给得多（有点看运气），模型较多，绑定分组还会送试吃。关注册了",
+    note: "注册需进 Q 群；签到额度给得多（有点看运气），模型较多，绑定分组还会送试吃。\n关注册了。",
     added: "2026-12-23",
     tags: ["可签到", "有试吃"],
     links: [
@@ -322,7 +322,7 @@ function renderGrid(){
       '<div class="fold-body" hidden>' +
         '<div class="site-link">'+escapeHtml(s.url)+'</div>' +
         extraLinks +
-        (hasNote ? '<div class="note">'+escapeHtml(s.note)+'</div>' : '') +
+        (hasNote ? '<div class="note">'+noteHtml(s.note)+'</div>' : '') +
       '</div>';
     wrap.appendChild(a);
 
@@ -381,6 +381,9 @@ function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
+}
+function noteHtml(note){
+  return escapeHtml(note).replace(/\n/g, "<br>");
 }
 
 searchEl.addEventListener("input", e => { keyword = e.target.value; renderGrid(); });
