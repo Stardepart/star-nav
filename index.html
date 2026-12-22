@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星轨 · API 站点导航</title>
+<link rel="icon" href="assets/site-icon.png">
+<style>
+  :root{
+    --bg:#fcf4f9;
+    --card:#ffffff;
+    --line:#e4e2ec;
+    --ink:#2f2b38;
+    --sub:#8b8598;
+    --accent:#7c6fa8;
+    --accent-soft:#ece9f3;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    max-width:860px;margin:0 auto;padding:32px 18px 60px;
+  }
+  /* 头部 */
+  .hero{margin-bottom:24px}
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand .brand-logo{width:64px;height:64px;border-radius:20px;overflow:hidden;flex:none;box-shadow:0 6px 18px rgba(139,111,196,.18)}
+  .brand .brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero .eyebrow{font-size:13px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+  .hero h1{font-size:30px;font-weight:700;letter-spacing:.02em}
+  .hero p{color:var(--sub);margin-top:8px;font-size:15px}
+  .stat-row{display:flex;gap:24px;margin-top:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+  .stat b{display:block;font-size:20px;color:var(--accent)}
+  .stat span{font-size:12px;color:var(--sub)}
+
+  /* 工具条 */
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}
+  .search{
+    flex:1;min-width:200px;display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;
+  }
+  .search input{flex:1;border:0;outline:0;background:transparent;height:44px;font-size:15px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;
+  }
+  .chip.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
+
+  /* 列表卡片（横条，紧凑，可左滑露出反馈） */
+  .grid{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .swipe-wrap{position:relative;overflow:hidden;border-radius:var(--radius)}
+  .swipe-action{position:absolute;right:0;top:0;bottom:0;width:72px;display:flex;align-items:center;justify-content:center;z-index:0}
+  .act-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent);font-size:18px;cursor:pointer}
+  .item{
+    position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:var(--ink);
+    display:flex;align-items:center;flex-wrap:wrap;gap:14px;transition:transform .2s;
+  }
+  .item.open{transform:translateX(-72px)}
+  .item .icon{
+    width:42px;height:42px;border-radius:12px;overflow:hidden;flex:none;
+  }
+  .item .icon img{width:100%;height:100%;object-fit:cover;display:block}
+  .item .main{flex:1;min-width:0}
+  .item .name{font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .item .fold-btn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer;flex:none}
+  .item .fold-btn:hover{border-color:var(--accent)}
+  .item .note{width:100%;color:var(--sub);font-size:13px;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px}
+  .item .tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+  .item .tags span{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+  .item .fav-star{border:0;background:transparent;color:var(--sub);font-size:18px;cursor:pointer;padding:2px 4px;line-height:1}
+  .item .fav-star.on{color:var(--accent)}
+  .item .actions{display:flex;flex-direction:column;gap:8px;align-items:center;flex:none;margin-left:auto}
+  .item .fb-mini{border:1px solid var(--line);background:var(--bg);border-radius:50%;width:24px;height:24px;color:var(--sub);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .empty{color:var(--sub);text-align:center;padding:50px 0}
+  /* 须知 */
+  .notice-box{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;margin-top:24px;line-height:1.7;color:var(--sub);font-size:13px;
+  }
+  .notice-box h3{color:var(--ink);font-size:15px;margin-bottom:10px}
+  .notice-box p{margin-bottom:8px}
+  .notice-box .warn{
+    color:#6b6189;font-weight:600;background:#ece9f3;border-radius:10px;
+    padding:10px 14px;margin-top:10px;font-size:14px;line-height:1.6;
+  }
+  .foot{margin-top:36px;text-align:center;color:var(--sub);font-size:12px}
+  .fine-print{margin-top:10px;text-align:center;color:var(--sub);font-size:11px;line-height:1.7;opacity:.85}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand">
+    <div class="brand-logo"><img src="assets/site-icon.png" alt="站点头像"></div>
+    <div>
+      <div class="eyebrow">Directory · API</div>
+      <h1>星轨 · API 站点导航</h1>
+    </div>
+  </div>
+  <p>收录常用接口站点，按标签筛选，关键词可检索。</p>
+  <div class="stat-row">
+    <div class="stat"><b id="count">0</b><span>收录站点</span></div>
+    <div class="stat"><b id="date">—</b><span>最近更新</span></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search">
+    <span>🔎</span>
+    <input id="searchInput" type="text" placeholder="搜索名称或简介…">
+  </div>
+  <div class="filters" id="filters"></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="notice-box">
+  <h3>须知</h3>
+  <p><b>本站还在持续更新中：</b>本页收录的站点均经过日常使用验证；遇到端点失效或额度调整，欢迎随时反馈，收录与分组会不定期更新维护。</p>
+  <p><b>免责声明：</b>本站为个人整理收录，仅供自用与学习交流，不含任何商业推广或营利行为；站内链接仅作便捷直达之用，与所收录站点无任何商业合作或利益关联，请自行甄别、风险自担。</p>
+  <div class="warn">💡 温馨提醒：尽量不要大额充值任何站点，理性消费、谨慎充值。</div>
+</div>
+
+<div class="fine-print">部分站点可能带有 aff 链接或邀请码，绑定后有时会赠送少量使用名额；如果介意可停止使用。</div>
+
+<script>
+/* ============================================================
+   【你只需要改下面这一段】站点条目数据
+   每条网站：
+     name  : 站点名称
+     url   : 站点链接（要带 https:// 或 http://，每条不能重复）
+     note  : 一句话简介（可留空 ""）
+     added : 收录日期（YYYY-MM-DD），7 天内新增的会自动标为「近期收录」；
+             只改已有站点内容不用动这个日期
+     tags  : 其他标签数组，用来在顶部筛选（例如 "可签到"、"有试吃"）
+   新增一条：复制下面任意一条，改好内容即可
+   删除一条：整段删掉即可
+   ============================================================ */
+const SITES = [
+  {
+    name: "示例站点 A",
+    url: "https://example.com/a",
+    note: "这里写这个站点的简介说明。",
+    added: "2026-12-20",
+    tags: ["有试吃"]
+  },
+  {
+    name: "示例站点 B",
+    url: "https://example.com/b",
+    note: "支持签到的接口站点。",
+    added: "2026-11-30",
+    tags: ["可签到", "有试吃"]
+  },
+  {
+    name: "示例站点 C",
+    url: "https://example.com/c",
+    note: "近期新收录的站点。",
+    added: "2026-12-21",
+    tags: []
+  }
+];
+/* ============================================================
+   以上为可编辑区域，下面的代码一般不用动
+   ============================================================ */
+
+/* ============================================================
+   【反馈渠道】把下面链接换成你自己的反馈入口（QQ群/在线表单/邮箱均可）
+   - 在线表单/问卷：填表单链接，如 https://你的表单链接
+   - 邮箱：填 mailto:你的邮箱，如 mailto:123456@qq.com
+   反馈按钮会自动把当前站点名带过去。
+   ============================================================ */
+const FEEDBACK_URL = "https://example.com/feedback";
+
+let activeTag = "全部";
+let keyword = "";
+const ICON_IMG = "assets/card-icon-v4.png";
+
+/* 收藏（存在访客自己的浏览器本地 localStorage 里，按单条站点记录） */
+const FAV_KEY = "star_favs";
+function favKey(site){ return site.url + "|" + site.name; }
+function loadFavs(){
+  try{ return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); }
+  catch(e){ return new Set(); }
+}
+let favs = loadFavs();
+function saveFavs(){
+  localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+}
+
+/* 近期收录：added 日期在 7 天内才算；只改已有站点内容不算 */
+const RECENT_DAYS = 7;
+function isRecent(site){
+  if(!site.added) return false;
+  const added = new Date(site.added + "T00:00:00");
+  if(isNaN(added)) return false;
+  const diff = (Date.now() - added.getTime()) / (1000*60*60*24);
+  return diff >= 0 && diff <= RECENT_DAYS;
+}
+
+const gridEl = document.getElementById("grid");
+const filtersEl = document.getElementById("filters");
+const searchEl = document.getElementById("searchInput");
+
+function allTags(){
+  const set = new Set();
+  SITES.forEach(s => (s.tags || []).forEach(t => { if(t !== "近期收录") set.add(t); }));
+  return ["全部", "☆ 星标", "近期收录", ...set];
+}
+
+function renderFilters(){
+  filtersEl.innerHTML = "";
+  allTags().forEach(tag => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (activeTag === tag ? " active" : "");
+    btn.textContent = tag;
+    btn.onclick = () => { activeTag = tag; renderFilters(); renderGrid(); };
+    filtersEl.appendChild(btn);
+  });
+}
+
+function buildFeedbackLink(site){
+  const name = encodeURIComponent(site.name);
+  if(FEEDBACK_URL.startsWith("mailto:")){
+    return FEEDBACK_URL + "?subject=" + encodeURIComponent("反馈：" + site.name) +
+      "&body=" + encodeURIComponent("站点：" + site.name + "\n链接：" + site.url + "\n问题：");
+  }
+  const sep = FEEDBACK_URL.includes("?") ? "&" : "?";
+  return FEEDBACK_URL + sep + "site=" + name + "&url=" + encodeURIComponent(site.url);
+}
+
+function renderGrid(){
+  const kw = keyword.trim().toLowerCase();
+  const rows = SITES.filter(s => {
+    const favOk = activeTag !== "☆ 星标" || favs.has(favKey(s));
+    let tagOk;
+    if(activeTag === "全部" || activeTag === "☆ 星标"){ tagOk = true; }
+    else if(activeTag === "近期收录"){ tagOk = isRecent(s); }
+    else { tagOk = (s.tags || []).includes(activeTag); }
+    const text = (s.name + " " + (s.note||"")).toLowerCase();
+    const kwOk = !kw || text.includes(kw);
+    return favOk && tagOk && kwOk;
+  });
+
+  gridEl.innerHTML = "";
+  if(rows.length === 0){
+    gridEl.innerHTML = '<div class="empty">没有匹配的站点</div>';
+    return;
+  }
+  rows.forEach(s => {
+    const wrap = document.createElement("div");
+    wrap.className = "swipe-wrap";
+    const a = document.createElement("a");
+    a.className = "item";
+    a.href = s.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+
+    let tagList = (s.tags||[]).filter(t => t !== "近期收录");
+    if(isRecent(s)) tagList.push("近期收录");
+    const tags = tagList.map(t => '<span>'+escapeHtml(t)+'</span>').join("");
+
+    const isFav = favs.has(favKey(s));
+    const hasNote = !!(s.note && s.note.trim());
+    wrap.innerHTML =
+      '<div class="swipe-action"><button type="button" class="act-btn" data-act="fb" title="反馈">?</button></div>';
+    a.innerHTML =
+      '<div class="icon"><img src="'+ICON_IMG+'" alt="星标"></div>' +
+      '<div class="main">' +
+        '<div class="name">'+escapeHtml(s.name) +
+          (hasNote ? '<button type="button" class="fold-btn" data-act="fold">展开简介</button>' : '') +
+        '</div>' +
+        '<div class="tags">'+tags+'</div>' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button type="button" class="fav-star '+(isFav?"on":"")+'" data-act="fav" title="星标">'+(isFav?"★":"☆")+'</button>' +
+        '<button type="button" class="fb-mini" data-act="fb" title="反馈">?</button>' +
+      '</div>' +
+      (hasNote ? '<div class="note fold-body" hidden>'+escapeHtml(s.note)+'</div>' : '');
+    wrap.appendChild(a);
+
+    /* 按钮：阻止触发卡片跳转 */
+    wrap.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if(btn.dataset.act === "fav"){
+          const k = favKey(s);
+          if(favs.has(k)){ favs.delete(k); } else { favs.add(k); }
+          saveFavs();
+          renderFilters();
+          renderGrid();
+        }else if(btn.dataset.act === "fb"){
+          window.open(buildFeedbackLink(s), "_blank");
+        }else if(btn.dataset.act === "fold"){
+          const body = a.querySelector(".fold-body");
+          const open = body.hasAttribute("hidden");
+          if(open){ body.removeAttribute("hidden"); btn.textContent = "收起简介"; }
+          else { body.setAttribute("hidden",""); btn.textContent = "展开简介"; }
+        }
+      });
+    });
+
+    /* 手机左滑露出反馈圆钮 */
+    let startX = 0, baseX = 0, dragging = false;
+    wrap.addEventListener("touchstart", e => {
+      startX = e.touches[0].clientX;
+      baseX = a.classList.contains("open") ? -72 : 0;
+      dragging = true;
+    }, {passive:true});
+    wrap.addEventListener("touchmove", e => {
+      if(!dragging) return;
+      const dx = e.touches[0].clientX - startX;
+      let x = baseX + dx;
+      x = Math.max(-72, Math.min(0, x));
+      a.style.transform = "translateX("+x+"px)";
+    }, {passive:true});
+    wrap.addEventListener("touchend", () => {
+      dragging = false;
+      const open = a.classList.contains("open");
+      const now = parseFloat((a.style.transform||"0").replace(/[^-\d.]/g,"")) || 0;
+      if(now < -36){ a.classList.add("open"); } else { a.classList.remove("open"); }
+      a.style.transform = "";
+    });
+
+    gridEl.appendChild(wrap);
+  });
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+searchEl.addEventListener("input", e => { keyword = e.target.value; renderGrid(); });
+
+document.getElementById("count").textContent = SITES.length;
+document.getElementById("date").textContent = new Date().toISOString().slice(0,10);
+
+renderFilters();
+renderGrid();
+</script>
+</body>
+</html>
