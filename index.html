@@ -68,13 +68,18 @@
   .item .name{font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .item .fold-btn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer;flex:none}
   .item .fold-btn:hover{border-color:var(--accent)}
-  .item .note{width:100%;color:var(--sub);font-size:13px;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px}
   .item .tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
   .item .tags span{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
   .item .fav-star{border:0;background:transparent;color:var(--sub);font-size:18px;cursor:pointer;padding:2px 4px;line-height:1}
   .item .fav-star.on{color:var(--accent)}
   .item .actions{display:flex;flex-direction:column;gap:8px;align-items:center;flex:none;margin-left:auto}
-  .item .fb-mini{border:1px solid var(--line);background:var(--bg);border-radius:50%;width:24px;height:24px;color:var(--sub);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  /* 展开区：链接条 + 备注 + 反馈 */
+  .item .fold-body{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .item .fold-body[hidden]{display:none}
+  .item .site-link{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--accent);font-size:13px;word-break:break-all;line-height:1.5}
+  .item .note{color:var(--sub);font-size:13px;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .item .fold-foot{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px}
+  .item .fb-mini{border:1px solid var(--line);background:var(--bg);border-radius:50%;width:24px;height:24px;color:var(--sub);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
   .empty{color:var(--sub);text-align:center;padding:50px 0}
   /* 须知 */
   .notice-box{
@@ -271,15 +276,18 @@ function renderGrid(){
       '<div class="icon"><img src="'+ICON_IMG+'" alt="星标"></div>' +
       '<div class="main">' +
         '<div class="name">'+escapeHtml(s.name) +
-          (hasNote ? '<button type="button" class="fold-btn" data-act="fold">展开简介</button>' : '') +
+          '<button type="button" class="fold-btn" data-act="fold">展开简介</button>' +
         '</div>' +
         '<div class="tags">'+tags+'</div>' +
       '</div>' +
       '<div class="actions">' +
         '<button type="button" class="fav-star '+(isFav?"on":"")+'" data-act="fav" title="星标">'+(isFav?"★":"☆")+'</button>' +
-        '<button type="button" class="fb-mini" data-act="fb" title="反馈">?</button>' +
       '</div>' +
-      (hasNote ? '<div class="note fold-body" hidden>'+escapeHtml(s.note)+'</div>' : '');
+      '<div class="fold-body" hidden>' +
+        '<div class="site-link">'+escapeHtml(s.url)+'</div>' +
+        (hasNote ? '<div class="note">'+escapeHtml(s.note)+'</div>' : '') +
+        '<div class="fold-foot"><button type="button" class="fb-mini" data-act="fb" title="反馈">?</button><span>反馈本站状态</span></div>' +
+      '</div>';
     wrap.appendChild(a);
 
     /* 按钮：阻止触发卡片跳转 */
