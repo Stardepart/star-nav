@@ -430,7 +430,8 @@ fbForm.addEventListener("submit", e => {
 });
 
 document.getElementById("count").textContent = SITES.length;
-document.getElementById("date").textContent = new Date().toISOString().slice(0,10);
+const latestAdded = SITES.map(s => s.added).filter(Boolean).sort().pop();
+document.getElementById("date").textContent = latestAdded || "";
 
 renderFilters();
 renderGrid();
