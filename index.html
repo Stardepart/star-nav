@@ -279,13 +279,13 @@ function renderGrid(){
         '<div class="tags">'+tags+'</div>' +
       '</div>' +
       '<div class="actions">' +
+        '<button type="button" class="fb-mini" data-act="fb" title="反馈">?</button>' +
         '<button type="button" class="fav-star '+(isFav?"on":"")+'" data-act="fav" title="星标">'+(isFav?"★":"☆")+'</button>' +
         '<button type="button" class="fold-btn" data-act="fold">展开</button>' +
       '</div>' +
       '<div class="fold-body" hidden>' +
         '<div class="site-link">'+escapeHtml(s.url)+'</div>' +
         (hasNote ? '<div class="note">'+escapeHtml(s.note)+'</div>' : '') +
-        '<div class="fold-foot"><button type="button" class="fb-mini" data-act="fb" title="反馈">?</button><span>反馈本站状态</span></div>' +
       '</div>';
     wrap.appendChild(a);
 
