@@ -220,9 +220,10 @@
      name  : 站点名称
      url   : 站点链接（要带 https:// 或 http://，每条不能重复）
      note  : 一句话简介（可留空 ""）
-     added : 收录日期（YYYY-MM-DD），7 天内新增的会自动标为「近期收录」；
+     added : 收录日期（YYYY-MM-DD），3 天内新增的会自动标为「近期收录」；
              只改已有站点内容不用动这个日期
      tags  : 其他标签数组，用来在顶部筛选（例如 "可签到"、"有试吃"）
+     noRecent : 选填，写 true 则这条不显示「近期收录」
    新增一条：复制下面任意一条，改好内容即可
    删除一条：整段删掉即可
    ============================================================ */
@@ -355,8 +356,8 @@ function saveFavs(){
   localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
 }
 
-/* 近期收录：显示开关，改 true 就恢复「近期收录」标签和筛选 */
-const SHOW_RECENT = false;
+/* 近期收录：显示开关，改 false 可整体关闭；单条站点可在数据里加 noRecent: true 单独关掉 */
+const SHOW_RECENT = true;
 /* 近期收录：added 日期在 3 天内才算；只改已有站点内容不算 */
 const RECENT_DAYS = 3;
 function isRecent(site){
@@ -394,7 +395,7 @@ function renderGrid(){
     const favOk = activeTag !== "☆ 星标" || favs.has(favKey(s));
     let tagOk;
     if(activeTag === "全部" || activeTag === "☆ 星标"){ tagOk = true; }
-    else if(activeTag === "近期收录"){ tagOk = isRecent(s); }
+    else if(activeTag === "近期收录"){ tagOk = isRecent(s) && !s.noRecent; }
     else { tagOk = (s.tags || []).includes(activeTag); }
     const text = (s.name + " " + (s.note||"")).toLowerCase();
     const kwOk = !kw || text.includes(kw);
@@ -416,7 +417,7 @@ function renderGrid(){
     a.rel = "noopener";
 
     let tagList = (s.tags||[]).filter(t => t !== "近期收录");
-    if(isRecent(s) && SHOW_RECENT) tagList.push("近期收录");
+    if(isRecent(s) && SHOW_RECENT && !s.noRecent) tagList.push("近期收录");
     const tags = tagList.map(t => '<span>'+escapeHtml(t)+'</span>').join("");
 
     const isFav = favs.has(favKey(s));
