@@ -51,15 +51,14 @@
   .top-feedback{margin-left:auto;align-self:center;border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
   .top-feedback:hover{border-color:var(--accent)}
 
-  /* 列表卡片（横条，紧凑，可左滑露出反馈） */
+  /* 列表卡片（横条，紧凑） */
   .grid{display:flex;flex-direction:column;gap:12px;margin-top:8px}
-  .swipe-wrap{position:relative;overflow:hidden;border-radius:var(--radius)}
+  .swipe-wrap{position:relative;border-radius:var(--radius)}
   .item{
     position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
     border-radius:var(--radius);padding:14px 16px;text-decoration:none;color:var(--ink);
-    display:flex;align-items:center;flex-wrap:wrap;gap:14px;transition:transform .2s;
+    display:flex;align-items:center;flex-wrap:wrap;gap:14px;
   }
-  .item.open{transform:translateX(-72px)}
   .item .icon{
     width:48px;height:48px;border-radius:12px;overflow:hidden;flex:none;
   }
@@ -363,28 +362,6 @@ function renderGrid(){
           else { body.setAttribute("hidden",""); btn.textContent = "展开"; }
         }
       });
-    });
-
-    /* 手机左滑露出反馈圆钮 */
-    let startX = 0, baseX = 0, dragging = false;
-    wrap.addEventListener("touchstart", e => {
-      startX = e.touches[0].clientX;
-      baseX = a.classList.contains("open") ? -72 : 0;
-      dragging = true;
-    }, {passive:true});
-    wrap.addEventListener("touchmove", e => {
-      if(!dragging) return;
-      const dx = e.touches[0].clientX - startX;
-      let x = baseX + dx;
-      x = Math.max(-72, Math.min(0, x));
-      a.style.transform = "translateX("+x+"px)";
-    }, {passive:true});
-    wrap.addEventListener("touchend", () => {
-      dragging = false;
-      const open = a.classList.contains("open");
-      const now = parseFloat((a.style.transform||"0").replace(/[^-\d.]/g,"")) || 0;
-      if(now < -36){ a.classList.add("open"); } else { a.classList.remove("open"); }
-      a.style.transform = "";
     });
 
     gridEl.appendChild(wrap);
