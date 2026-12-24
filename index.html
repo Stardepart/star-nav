@@ -328,7 +328,7 @@ function saveFavs(){
 }
 
 /* 近期收录：added 日期在 7 天内才算；只改已有站点内容不算 */
-const RECENT_DAYS = 7;
+const RECENT_DAYS = 3;
 function isRecent(site){
   if(!site.added) return false;
   const added = new Date(site.added + "T00:00:00");
