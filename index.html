@@ -81,6 +81,31 @@
   .item .fold-foot{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px}
   .item .fb-mini{border:1px solid var(--line);background:var(--bg);border-radius:50%;width:24px;height:24px;color:var(--sub);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
   .empty{color:var(--sub);text-align:center;padding:50px 0}
+  /* 公告（置于标题下方、标签上方） */
+  .announce{
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:var(--radius);padding:14px 16px;margin-top:18px;
+  }
+  .announce-head{display:flex;align-items:center;gap:12px}
+  .announce-head .ic{
+    width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;
+  }
+  .announce-head .tt{flex:1;min-width:0}
+  .announce-head .tt b{font-size:15px;color:var(--ink)}
+  .announce-head .tt small{display:block;color:var(--sub);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .announce-btn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:10px;padding:6px 13px;font-size:13px;cursor:pointer;flex:none}
+  .announce-btn:hover{border-color:var(--accent)}
+  .announce-body{
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    color:var(--sub);font-size:13px;line-height:1.7;
+  }
+  .announce-body[hidden]{display:none}
+  .announce-body p{margin-bottom:8px}
+  .announce-body .warn{
+    color:#6b6189;font-weight:600;background:var(--accent-soft);border-radius:10px;
+    padding:10px 14px;margin-top:8px;font-size:14px;line-height:1.6;
+  }
   /* 须知 */
   .notice-box{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -108,6 +133,13 @@
   .fb-form textarea{resize:vertical;min-height:70px}
   .modal-submit{margin-top:16px;width:100%;border:none;background:var(--accent);color:#fff;border-radius:12px;padding:11px 0;font-size:14px;font-weight:600;cursor:pointer}
   .modal-close{margin-top:10px;width:100%;border:none;background:transparent;color:var(--sub);border-radius:12px;padding:9px 0;font-size:13px;cursor:pointer}
+  .modal-submit:disabled{opacity:.55;cursor:not-allowed}
+  .ann-modal-body{color:var(--sub);font-size:13px;line-height:1.75;max-height:52vh;overflow-y:auto}
+  .ann-modal-body p{margin-bottom:9px}
+  .ann-modal-body .warn{
+    color:#6b6189;font-weight:600;background:var(--accent-soft);border-radius:10px;
+    padding:10px 14px;font-size:13.5px;line-height:1.6;
+  }
 </style>
 </head>
 <body>
@@ -128,6 +160,18 @@
   </div>
 </header>
 
+<div class="announce">
+  <div class="announce-head">
+    <div class="ic">📢</div>
+    <div class="tt">
+      <b>站点公告</b>
+      <small>本站持续更新中 · 充值请谨慎，务必先看完公告</small>
+    </div>
+    <button id="annToggle" class="announce-btn" type="button">展开</button>
+  </div>
+  <div class="announce-body" id="annBody" hidden></div>
+</div>
+
 <div class="toolbar">
   <div class="search">
     <span>🔎</span>
@@ -138,14 +182,15 @@
 
 <div class="grid" id="grid"></div>
 
-<div class="notice-box">
-  <h3>须知</h3>
-  <p><b>本站还在持续更新中：</b>本页收录的站点均经过日常使用验证；遇到端点失效或额度调整，欢迎随时反馈，收录与分组会不定期更新维护。</p>
-  <p><b>免责声明：</b>本站为个人整理收录，仅供自用与学习交流，不含任何商业推广或营利行为；站内链接仅作便捷直达之用，与所收录站点无任何商业合作或利益关联，请自行甄别、风险自担。</p>
-  <div class="warn">💡 温馨提醒：尽量不要大额充值任何站点，理性消费、谨慎充值。</div>
-</div>
-
 <div class="fine-print">部分站点可能带有 aff 链接或邀请码，绑定后有时会赠送少量使用名额；如果介意可停止使用。</div>
+
+<div id="annModal" class="modal-mask" hidden>
+  <div class="modal-card">
+    <h3>📢 站点公告</h3>
+    <div class="ann-modal-body" id="annModalBody"></div>
+    <button id="annClose" class="modal-submit" type="button" disabled>请阅读 3 秒（3）</button>
+  </div>
+</div>
 
 <div id="fbModal" class="modal-mask" hidden>
   <div class="modal-card">
@@ -378,6 +423,55 @@ function noteHtml(note){
 }
 
 searchEl.addEventListener("input", e => { keyword = e.target.value; renderGrid(); });
+
+/* ============================================================
+   【公告】进入页面时弹窗展示，正文也收在顶部「站点公告」卡片里
+   改文案只改下面 ANNOUNCE_HTML 里的文字即可
+   ANNOUNCE_LOCK : 必须阅读多少秒才能关闭弹窗
+   ============================================================ */
+const ANNOUNCE_LOCK = 3;
+const ANNOUNCE_HTML =
+  '<p><b>本站还在持续更新中：</b>本页收录的站点均经过日常使用验证；遇到端点失效或额度调整，欢迎随时反馈，收录与分组会不定期更新维护。</p>' +
+  '<p><b>免责声明：</b>本站为个人整理收录，仅供自用与学习交流，不含任何商业推广或营利行为；站内链接仅作便捷直达之用，与所收录站点无任何商业合作或利益关联，请自行甄别、风险自担。</p>' +
+  '<p>部分站点可能带有 aff 链接或邀请码，绑定后有时会赠送少量使用名额；如果介意可停止使用。</p>' +
+  '<div class="warn">💡 温馨提醒：尽量不要大额充值任何站点，理性消费、谨慎充值。</div>';
+
+document.getElementById("annBody").innerHTML = ANNOUNCE_HTML;
+document.getElementById("annModalBody").innerHTML = ANNOUNCE_HTML;
+
+/* 顶部公告卡片展开/收起 */
+const annBody = document.getElementById("annBody");
+document.getElementById("annToggle").addEventListener("click", () => {
+  const isHidden = annBody.hasAttribute("hidden");
+  if(isHidden){ annBody.removeAttribute("hidden"); document.getElementById("annToggle").textContent = "收起"; }
+  else { annBody.setAttribute("hidden",""); document.getElementById("annToggle").textContent = "展开"; }
+});
+
+/* 进场弹窗：倒计时结束才能关闭 */
+const annModal = document.getElementById("annModal");
+const annClose = document.getElementById("annClose");
+function openAnnounce(){
+  if(!annModal) return;
+  annModal.removeAttribute("hidden");
+  let left = ANNOUNCE_LOCK;
+  annClose.disabled = true;
+  annClose.textContent = "请阅读 " + ANNOUNCE_LOCK + " 秒（" + left + "）";
+  const timer = setInterval(() => {
+    left--;
+    if(left > 0){
+      annClose.textContent = "请阅读 " + ANNOUNCE_LOCK + " 秒（" + left + "）";
+    }else{
+      clearInterval(timer);
+      annClose.disabled = false;
+      annClose.textContent = "我已看完，关闭公告";
+    }
+  }, 1000);
+}
+annClose.addEventListener("click", () => {
+  if(annClose.disabled) return;
+  annModal.setAttribute("hidden","");
+});
+openAnnounce();
 
 const fbModal = document.getElementById("fbModal");
 const fbForm = document.getElementById("fbForm");
