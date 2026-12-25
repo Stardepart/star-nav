@@ -69,6 +69,8 @@
   .item .fold-btn:hover{border-color:var(--accent)}
   .item .tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
   .item .tags span{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+  .item .tags span.tag-reco{background:#e8dcff;color:#5c46a6;font-weight:700}
+  .chip.chip-reco{border-color:#bda8e6;color:#5c46a6;font-weight:600}
   .item .fav-star{border:0;background:transparent;color:var(--sub);font-size:18px;cursor:pointer;padding:2px 4px;line-height:1}
   .item .fav-star.on{color:var(--accent)}
   .item .actions{display:flex;flex-direction:row;gap:10px;align-items:center;flex:none;margin-left:auto}
@@ -262,9 +264,9 @@ const SITES = [
   {
     name: "语渡API",
     url: "https://yuduapi.pro/sign-up?aff=nQ00",
-    note: "注册给 5 次试吃，签到也有；遇到空回会补额度，抗截断的 Gemini 挺能打。",
+    note: "注册给 5 次试吃，签到也有；遇到空回会补额度，抗截断的 Gemini 挺能打。最开始是在 STA1N 玩的，听说那边有瓜就跑了，现在换到这家，感觉能顶替，也没听说过语渡有什么瓜。",
     added: "2026-12-23",
-    tags: ["可签到", "有试吃"]
+    tags: ["可签到", "有试吃", "推荐"]
   },
   {
     name: "少十元",
@@ -390,7 +392,7 @@ const SITES = [
     url: "https://www.kakouai.top/register?aff=2CSQFGQQRDHP",
     note: "满血模型，按量计费；签到时手机端给 0.15、电脑端给 0.3，速度很快，现在我自己在用。",
     added: "2026-12-25",
-    tags: ["可签到"]
+    tags: ["可签到", "推荐"]
   }
 ];
 /* ============================================================
@@ -445,7 +447,7 @@ function renderFilters(){
   filtersEl.innerHTML = "";
   allTags().forEach(tag => {
     const btn = document.createElement("button");
-    btn.className = "chip" + (activeTag === tag ? " active" : "");
+    btn.className = "chip" + (activeTag === tag ? " active" : "") + (tag === "推荐" ? " chip-reco" : "");
     btn.textContent = tag;
     btn.onclick = () => { activeTag = tag; renderFilters(); renderGrid(); };
     filtersEl.appendChild(btn);
@@ -481,7 +483,7 @@ function renderGrid(){
 
     let tagList = (s.tags||[]).filter(t => t !== "近期收录");
     if(isRecent(s) && SHOW_RECENT && !s.noRecent) tagList.push("近期收录");
-    const tags = tagList.map(t => '<span>'+escapeHtml(t)+'</span>').join("");
+    const tags = tagList.map(t => '<span'+(t === "推荐" ? ' class="tag-reco"' : '')+'>'+escapeHtml(t)+'</span>').join("");
 
     const isFav = favs.has(favKey(s));
     const hasNote = !!(s.note && s.note.trim());
