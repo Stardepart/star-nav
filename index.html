@@ -440,7 +440,9 @@ const searchEl = document.getElementById("searchInput");
 function allTags(){
   const set = new Set();
   SITES.forEach(s => (s.tags || []).forEach(t => { if(t !== "近期收录") set.add(t); }));
-  return ["全部", "☆ 星标", ...(SHOW_RECENT ? ["近期收录"] : []), ...set];
+  const rest = [...set].filter(t => t !== "推荐");
+  const reco = set.has("推荐") ? ["推荐"] : [];
+  return ["全部", ...reco, "☆ 星标", ...(SHOW_RECENT ? ["近期收录"] : []), ...rest];
 }
 
 function renderFilters(){
@@ -481,8 +483,9 @@ function renderGrid(){
     a.target = "_blank";
     a.rel = "noopener";
 
-    let tagList = (s.tags||[]).filter(t => t !== "近期收录");
+    let tagList = (s.tags||[]).filter(t => t !== "近期收录" && t !== "推荐");
     if(isRecent(s) && SHOW_RECENT && !s.noRecent) tagList.push("近期收录");
+    if((s.tags||[]).includes("推荐")) tagList.unshift("推荐");
     const tags = tagList.map(t => '<span'+(t === "推荐" ? ' class="tag-reco"' : '')+'>'+escapeHtml(t)+'</span>').join("");
 
     const isFav = favs.has(favKey(s));
